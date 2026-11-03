@@ -19,6 +19,7 @@ one root can use `multi` too; it keeps that pack's normal workspace behavior.
 | `composer.json` | PHP |
 | `CMakeLists.txt`, or a `Makefile` / `configure` / `configure.ac` together with a `.c`, `.cc`, `.cpp`, or `.cxx` file. Headers do not select C++ | C++ |
 | `index.html` or another root `.html` file, and no manifest | Web |
+| none: pass `--pack ruby` or set `pack = "ruby"` | Ruby |
 
 When several markers match, the run stays ambiguous unless only one of those languages has source files. A larger file count does not choose a pack. Set `pack` in `analyzer.toml`, or pass `--pack`. A `package.json` beside only shell scripts is Bash, not Node. A shell script does not hide C or C++ sources. Headers do not select C++ and do not force a pack on a Python project. `command` is only an override: it runs secrets plus a lint command you set yourself. A root HTML file does not override a manifest such as `package.json`. Pass `--pack web` when a manifest is present and the tree is still a static site.
 
@@ -35,6 +36,7 @@ A gate with `enforced: false` is reported and does not fail the process. Rust en
 | Bash | `.sc/coverage/kcov` Cobertura |
 | C++ | `.sc/coverage/cpp.info` from lcov after CTest |
 | Go | `go test -coverprofile` |
+| Ruby | `.sc/coverage/ruby.info`, written by Ruby's `Coverage` module |
 
 ### Gate matrix
 
@@ -52,6 +54,7 @@ Each row lists the gates a pack runs. **Enforced** gates set exit 1 when they fa
 | PHP | types, crap, secrets; tests when PHPUnit is installed | lint (phpstan), sca | PHPUnit with pcov, `clover.xml` |
 | C++ | types, secrets | tests (CTest), lint (clang-tidy), sca, crap until a coverage record exists | lcov after CTest, `cpp.info` |
 | Web | html, secrets | a11y, links, crap until a coverage record exists | none |
+| Ruby | types (`ruby -wc`), crap, secrets; tests when a suite is present; lint when RuboCop is installed | sca | Ruby's `Coverage` module, `ruby.info` |
 | Command | secrets, plus the lint command you set | sca | none |
 
 Measured on the repository's test packs with the tools that were not installed on that machine, so the advisory reasons above are the ones the report gives. The Go row is not measured: Go was not installed there.
@@ -65,6 +68,16 @@ Node checks JavaScript with `node --check`. When a `.ts` or `.tsx` file is prese
 `--diff` selects Rust `#[test]` names (`test_selection` is `rust-tests`). At a workspace root, `--diff` runs matching tests with `cargo test --workspace`, at most eight names; an empty set or a larger set runs the full workspace suite. When analyzing one workspace member, Cargo tests stay scoped to that package. The Python pack compiles, lints, and checks imports only in changed `.py` files, and runs pytest only on changed `test_*.py` and `*_test.py` files (`test_selection` is `diff-tests`). A diff with no Python tests does not run the rest of the suite. Secret findings are kept when their path changed. The other packs still use the full suite.
 
 At a Cargo workspace root, `sc` runs `cargo check --workspace`, `cargo test --workspace`, `cargo llvm-cov --workspace`, and `cargo clippy --workspace`. When analyzing one member, those commands run only for that package, so failures in siblings do not fail the run. A standalone package is its own workspace root. `--diff` and `--paths` narrow the CRAP gate. Mutation, the spec check, and the LLM review are off unless you ask for them. A Cargo workspace is scored from each member's `src` directory, found with `cargo metadata`. A top-level `src` is included when it exists.
+
+### Ruby (opt-in)
+
+The Ruby pack runs only when you ask for it with `--pack ruby` or `pack = "ruby"` in `analyzer.toml`. No marker selects it yet, so a tree with a `Gemfile` is detected the same way as before, and `pack = "multi"` does not find Ruby roots.
+
+- types: `ruby -wc` on each `.rb` file. A syntax error fails the gate; a warning does not.
+- tests: RSpec when `spec/` holds a `*_spec.rb` file. Otherwise every `test/test_*.rb` and `test/*_test.rb` file is loaded by one `ruby -Ilib -Itest` process, so Minitest and test-unit run them. With a `Gemfile` and Bundler on `PATH`, tests and lint run under `bundle exec`. A tree with neither has no tests gate to fail.
+- lint: RuboCop. A project `.rubocop.yml` is used as is. Without one, only the `Lint` cops run, so an unconfigured project is not failed on style.
+- coverage: Ruby's own `Coverage` module is started before the tests load, so no gem is needed. It writes lcov to `.sc/coverage/ruby.info`. A `def` line counts as hit when its file loads, so each one takes the method's call count instead, and a method the tests never call scores 0%. Method counts need Ruby 2.5 or newer; older Ruby falls back to plain line coverage.
+- complexity: methods are read from the source. A method spans its `def` to the matching `end`, and its name is `Class#method`, or `Class.method` for `def self.method` and `class << self`. A method defined with `define_method` or inside a string passed to `module_eval` is not scored.
 
 Flags, output formats, and exit status are in the [CLI reference](reference/cli.md).
 

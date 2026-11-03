@@ -1538,3 +1538,56 @@ fn baseline_without_a_file_exits_2_and_names_the_fix() {
     assert!(stderr.contains("sc analyze --write-baseline"), "{stderr}");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+fn gate<'a>(card: &'a serde_json::Value, id: &str) -> &'a serde_json::Value {
+    card["gates"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|gate| gate["id"] == id)
+        .unwrap_or_else(|| panic!("no {id} gate: {card}"))
+}
+
+fn crap_coverage(card: &serde_json::Value, symbol: &str) -> f64 {
+    card["crap"]["worst"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["symbol"] == symbol)
+        .and_then(|row| row["coverage"].as_f64())
+        .unwrap_or_else(|| panic!("{symbol} has no CRAP row: {card}"))
+}
+
+#[test]
+fn ruby_pack_is_opt_in_and_enforces_types_tests_and_crap() {
+    let ruby = std::env::var_os("PATH").is_some_and(|path| {
+        std::env::split_paths(&path)
+            .any(|dir| dir.join("ruby").is_file() || dir.join("ruby.exe").is_file())
+    });
+    assert!(
+        ruby,
+        "this test analyzes a Ruby project and needs `ruby` on PATH. Install Ruby and rerun `cargo test -p sc-cli --test fixtures`."
+    );
+
+    // No marker selects Ruby, so the same tree without --pack is not analyzed.
+    let (code, _, _, _) = analyze(&["testdata/ruby_pack"]);
+    assert_eq!(code, 2);
+
+    let (code, card, _, stderr) = analyze(&["testdata/ruby_pack", "--pack", "ruby"]);
+    assert_eq!(code, 0, "stderr={stderr}\ncard={card}");
+    assert_eq!(card["pack"], "ruby");
+    for id in ["types", "tests", "crap", "secrets"] {
+        assert_eq!(gate(&card, id)["enforced"], true, "{id} {card}");
+        assert_eq!(gate(&card, id)["pass"], true, "{id} {card}");
+    }
+    // Both branches of `choose` run; `unused` is never called, so its `def`
+    // line must not count as covered.
+    assert_eq!(crap_coverage(&card, "choose"), 1.0, "{card}");
+    assert_eq!(crap_coverage(&card, "unused"), 0.0, "{card}");
+
+    let (code, card, _, stderr) = analyze(&["testdata/ruby_pack_fail", "--pack", "ruby"]);
+    assert_eq!(code, 1, "stderr={stderr}\ncard={card}");
+    assert_eq!(gate(&card, "tests")["enforced"], true, "{card}");
+    assert_eq!(gate(&card, "tests")["pass"], false, "{card}");
+    assert!(rules(&card).contains(&"test.failed"), "{card}");
+}

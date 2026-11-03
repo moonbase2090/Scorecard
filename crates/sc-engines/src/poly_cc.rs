@@ -153,6 +153,7 @@ pub fn scan_for_pack(
             Some(Lang::C),
         ),
         "bash" => (&["sh", "bash"], Some(Lang::Bash)),
+        "ruby" => (&["rb"], Some(Lang::Ruby)),
         _ => return PackScan::default(),
     };
     let paths = collect(root, exts, exclude, include_generated);
@@ -184,6 +185,7 @@ pub fn coverage_paths_with_scope(
         "php" => &["php"],
         "cpp" => &["c", "cc", "cpp", "cxx", "h", "hh", "hpp", "hxx"],
         "bash" => &["sh", "bash"],
+        "ruby" => &["rb"],
         "command" => {
             let mut all = Vec::new();
             for name in [
@@ -216,6 +218,7 @@ enum Lang {
     C,
     Go,
     Bash,
+    Ruby,
 }
 
 fn python_functions(root: &Path, files: &[String]) -> Vec<FunctionInfo> {
@@ -399,6 +402,7 @@ fn test_file(name: &str) -> bool {
 fn scan_text(rel: &str, text: &str, lang: &Lang) -> Vec<FunctionInfo> {
     match lang {
         Lang::Bash => scan_bash(rel, text),
+        Lang::Ruby => crate::ruby_cc::scan(rel, text),
         Lang::Go => scan_braces(
             rel,
             text,

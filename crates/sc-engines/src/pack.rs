@@ -22,6 +22,9 @@ pub enum PackId {
     Cpp,
     Command,
     Web,
+    /// Opt-in only: chosen with `--pack ruby` or `pack = "ruby"`. No marker
+    /// selects it yet, so a tree with a `Gemfile` is detected as before.
+    Ruby,
 }
 
 impl PackId {
@@ -39,6 +42,7 @@ impl PackId {
             Self::Cpp => "cpp",
             Self::Command => "command",
             Self::Web => "web",
+            Self::Ruby => "ruby",
         }
     }
 
@@ -56,6 +60,7 @@ impl PackId {
             "cpp" | "c++" | "cxx" => Some(Self::Cpp),
             "command" => Some(Self::Command),
             "web" | "html" => Some(Self::Web),
+            "ruby" | "rb" => Some(Self::Ruby),
             _ => None,
         }
     }
@@ -74,6 +79,7 @@ impl PackId {
             | Self::CSharp
             | Self::Php
             | Self::Cpp
+            | Self::Ruby
             | Self::Command => &["secrets"],
             Self::Web => &["html", "crap", "secrets"],
         }
@@ -678,11 +684,12 @@ fn pack_index(id: PackId) -> usize {
         PackId::Cpp => 8,
         PackId::Command => 9,
         PackId::Web => 10,
+        PackId::Ruby => 11,
     }
 }
 
-fn source_counts(root: &Path, include_generated: &[String]) -> [usize; 11] {
-    let mut counts = [0; 11];
+fn source_counts(root: &Path, include_generated: &[String]) -> [usize; 12] {
+    let mut counts = [0; 12];
     visit(root, 8, 4000, include_generated, &mut |path| {
         if let Some(id) = pack_for_ext(path) {
             counts[pack_index(id)] += 1;
@@ -1674,6 +1681,22 @@ mod tests {
             assert!(!id.as_str().is_empty());
         }
         assert_eq!(PackId::parse("nope"), None);
+    }
+
+    #[test]
+    fn ruby_is_selected_only_by_name() {
+        let dir = temp("ruby");
+        fs::write(dir.join("Gemfile"), "source \"https://rubygems.org\"\n").unwrap();
+        fs::create_dir_all(dir.join("lib")).unwrap();
+        fs::write(dir.join("lib/a.rb"), "def a = 1\n").unwrap();
+        assert_eq!(detect(&dir, "").unwrap(), Detected::Unknown);
+        assert_eq!(detect(&dir, "ruby").unwrap(), Detected::Pack(PackId::Ruby));
+        assert_eq!(PackId::parse("rb"), Some(PackId::Ruby));
+        assert_eq!(PackId::Ruby.as_str(), "ruby");
+        // A Gemfile beside another marker does not make the tree ambiguous.
+        fs::write(dir.join("go.mod"), "module x\n").unwrap();
+        assert_eq!(detect(&dir, "").unwrap(), Detected::Pack(PackId::Go));
+        let _ = fs::remove_dir_all(dir);
     }
 
     #[test]

@@ -2673,6 +2673,9 @@ fn coverage_fix_hint(pack: crate::pack::PackId) -> &'static str {
         crate::pack::PackId::Bash => {
             "Run the suite with kcov or cobertura XML output under `.sc/coverage`, then re-run `sc analyze`"
         }
+        crate::pack::PackId::Ruby => {
+            "Coverage comes from Ruby's `Coverage` module while the tests run. Make sure `ruby` runs the tests and re-run `sc analyze`"
+        }
         _ => "Enable this pack's coverage report and re-run `sc analyze`",
     }
 }

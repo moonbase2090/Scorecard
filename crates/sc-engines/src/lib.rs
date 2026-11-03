@@ -19,6 +19,8 @@ mod pipeline;
 mod poly_cc;
 mod python;
 mod python_imports;
+mod ruby_cc;
+mod ruby_plan;
 mod rust_toolchain;
 mod scope;
 mod secrets;

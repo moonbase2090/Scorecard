@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- An opt-in Ruby pack: `--pack ruby` or `pack = "ruby"`. It runs `ruby -wc` for types, RSpec or Minitest/test-unit files for tests, RuboCop for lint (only the `Lint` cops when the project has no `.rubocop.yml`), and secrets. It scores CRAP from Ruby's own `Coverage` module, so no gem is needed. No marker selects Ruby yet, so detection of existing trees is unchanged. `sc doctor --pack ruby` lists the tools.
+
+### Added
+
 - Local cargo-binstall metadata for both release binaries and a checker that verifies every target with dry runs. Registry publication remains disabled.
 
 ## [0.1.15] - 2026-10-29

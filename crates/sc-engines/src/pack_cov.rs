@@ -35,6 +35,7 @@ pub fn clear(root: &Path) {
         "clover.xml",
         "cpp.info",
         "pytest.json",
+        "ruby.info",
     ] {
         let _ = std::fs::remove_file(dir.join(name));
     }
@@ -62,6 +63,8 @@ pub fn load(
         "bash" => find_named(&dir, &["cobertura.xml", "cov.xml", "kcov.xml"], 0, since)
             .and_then(|text| cobertura(&text, functions, &extra)),
         "cpp" => read(&dir.join("cpp.info")).and_then(|text| lcov(&text, functions, &extra)),
+        "ruby" => read(&root.join(crate::ruby_plan::REPORT))
+            .and_then(|text| lcov(&text, functions, &extra)),
         "go" => None,
         _ => None,
     }

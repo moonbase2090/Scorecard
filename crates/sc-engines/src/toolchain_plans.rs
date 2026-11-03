@@ -9,7 +9,7 @@ use crate::toolchain::{
     docker_wrap, go_cover_path, image_present, shell_quote, which, MakefileFlags, Step,
 };
 
-fn via(bin: &str, command: String) -> Option<String> {
+pub(crate) fn via(bin: &str, command: String) -> Option<String> {
     if which(bin) {
         Some(command)
     } else if image_present() {
@@ -34,6 +34,7 @@ pub(crate) fn plan_with_generated(
         PackId::CSharp => csharp_plan(),
         PackId::Php => php_plan(root, exclude, include_generated),
         PackId::Cpp => cpp_plan_with_generated(root, exclude, include_generated),
+        PackId::Ruby => crate::ruby_plan::plan(root, coverage, exclude, include_generated),
         PackId::Command | PackId::Rust | PackId::Python | PackId::Web => Vec::new(),
     }
 }
@@ -655,7 +656,7 @@ pub(crate) fn eslint_config(root: &Path) -> bool {
     .any(|name| root.join(name).is_file())
 }
 
-fn list_files(
+pub(crate) fn list_files(
     root: &Path,
     exts: &[&str],
     exclude: &[String],

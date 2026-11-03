@@ -164,7 +164,7 @@ enum Commands {
     Doctor {
         /// Project directory. Defaults to `.`.
         path: Option<PathBuf>,
-        /// Pack to check when several manifests match: rust, node, python, bash, go, java, csharp, php, cpp, or web.
+        /// Pack to check when several manifests match: rust, node, python, bash, go, java, csharp, php, cpp, or web. `ruby` is opt-in and is never detected.
         #[arg(long, value_name = "PACK")]
         pack: Option<String>,
     },

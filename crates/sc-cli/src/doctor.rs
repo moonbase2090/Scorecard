@@ -115,6 +115,12 @@ fn pack_tools(pack: &str, tree: Tree) -> Vec<Tool> {
             tool("phpunit", Bin("phpunit"), false, "tests", Cmd("composer require --dev phpunit/phpunit")),
             tool("phpstan", Bin("phpstan"), false, "lint", Cmd("composer require --dev phpstan/phpstan")),
         ],
+        "ruby" => vec![
+            tool("ruby", Bin("ruby"), true, "types, tests, coverage", System { brew: "ruby", apt: "ruby" }),
+            tool("bundle", Bin("bundle"), false, "tests and lint under bundle exec (with a Gemfile)", Cmd("gem install bundler")),
+            tool("rspec", Bin("rspec"), false, "tests (spec/)", Cmd("gem install rspec")),
+            tool("rubocop", Bin("rubocop"), false, "lint", Cmd("gem install rubocop")),
+        ],
         "cpp" => vec![
             tool("cc", Bin("cc"), tree.c_files, "types (C files)", System { brew: "gcc", apt: "build-essential" }),
             tool("g++", Bin("g++"), tree.cxx_files, "types (C++ files)", System { brew: "gcc", apt: "build-essential" }),
@@ -259,7 +265,7 @@ pub fn run(path: Option<PathBuf>, pack: Option<String>) -> i32 {
     };
     if packs.is_empty() {
         eprintln!(
-            "sc: no language pack matches {}. Pass --pack rust, node, python, bash, go, java, csharp, php, cpp, or web.",
+            "sc: no language pack matches {}. Pass --pack rust, node, python, bash, go, java, csharp, php, cpp, ruby, or web.",
             path.display()
         );
         return 2;
