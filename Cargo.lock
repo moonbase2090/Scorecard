@@ -459,7 +459,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -894,6 +894,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "lunatui-core"
+version = "0.1.49"
+source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.49#e6e3440a308c71e0910d7ee00696045c476bf508"
+dependencies = [
+ "unicode-segmentation",
+]
+
+[[package]]
 name = "lunatui-fonts"
 version = "0.1.45"
 source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
@@ -903,7 +911,7 @@ name = "lunatui-image"
 version = "0.1.45"
 source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
 dependencies = [
- "lunatui-core",
+ "lunatui-core 0.1.45",
 ]
 
 [[package]]
@@ -911,7 +919,7 @@ name = "lunatui-layout"
 version = "0.1.45"
 source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
 dependencies = [
- "lunatui-core",
+ "lunatui-core 0.1.45",
  "num-bigint",
  "num-traits",
 ]
@@ -921,9 +929,9 @@ name = "lunatui-runtime"
 version = "0.1.45"
 source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
 dependencies = [
- "lunatui-core",
+ "lunatui-core 0.1.45",
  "lunatui-image",
- "lunatui-term",
+ "lunatui-term 0.1.45",
 ]
 
 [[package]]
@@ -933,19 +941,30 @@ source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7
 dependencies = [
  "crossterm",
  "libc",
- "lunatui-core",
+ "lunatui-core 0.1.45",
  "lunatui-image",
  "png",
  "rustix",
 ]
 
 [[package]]
-name = "lunatui-test"
-version = "0.1.45"
-source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
+name = "lunatui-term"
+version = "0.1.49"
+source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.49#e6e3440a308c71e0910d7ee00696045c476bf508"
 dependencies = [
- "lunatui-core",
- "lunatui-term",
+ "crossterm",
+ "libc",
+ "lunatui-core 0.1.49",
+ "rustix",
+]
+
+[[package]]
+name = "lunatui-test"
+version = "0.1.49"
+source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.49#e6e3440a308c71e0910d7ee00696045c476bf508"
+dependencies = [
+ "lunatui-core 0.1.49",
+ "lunatui-term 0.1.49",
  "vt100 0.16.2",
 ]
 
@@ -954,7 +973,7 @@ name = "lunatui-text"
 version = "0.1.45"
 source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
 dependencies = [
- "lunatui-core",
+ "lunatui-core 0.1.45",
  "unicode-segmentation",
 ]
 
@@ -963,7 +982,7 @@ name = "lunatui-theme"
 version = "0.1.45"
 source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
 dependencies = [
- "lunatui-core",
+ "lunatui-core 0.1.45",
  "serde",
  "serde_json",
  "toml",
@@ -975,12 +994,12 @@ version = "0.1.45"
 source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
 dependencies = [
  "fontdue",
- "lunatui-core",
+ "lunatui-core 0.1.45",
  "lunatui-fonts",
  "lunatui-image",
  "lunatui-layout",
  "lunatui-runtime",
- "lunatui-term",
+ "lunatui-term 0.1.45",
  "lunatui-text",
  "lunatui-theme",
  "tiny-skia",
@@ -1315,7 +1334,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -1452,9 +1471,9 @@ dependencies = [
  "clap",
  "insta",
  "libc",
- "lunatui-core",
+ "lunatui-core 0.1.45",
  "lunatui-runtime",
- "lunatui-term",
+ "lunatui-term 0.1.45",
  "lunatui-test",
  "lunatui-theme",
  "lunatui-widgets",
@@ -1725,7 +1744,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2150,7 +2169,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
