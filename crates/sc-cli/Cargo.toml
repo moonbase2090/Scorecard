@@ -27,7 +27,7 @@ tui = ["dep:lunatui-core", "dep:lunatui-runtime", "dep:lunatui-term", "dep:lunat
 lunatui-core = { git = "https://github.com/moonbase2090/lunatui", tag = "v0.1.45", optional = true }
 lunatui-runtime = { git = "https://github.com/moonbase2090/lunatui", tag = "v0.1.45", optional = true, features = ["app"] }
 lunatui-term = { git = "https://github.com/moonbase2090/lunatui", tag = "v0.1.45", optional = true }
-lunatui-theme = { git = "https://github.com/moonbase2090/lunatui", tag = "v0.1.45", optional = true }
+lunatui-theme = { git = "https://github.com/moonbase2090/lunatui", tag = "v0.1.49", optional = true }
 lunatui-widgets = { git = "https://github.com/moonbase2090/lunatui", tag = "v0.1.45", optional = true }
 url = "2"
 terminal_size = { version = "0.4", optional = true }
