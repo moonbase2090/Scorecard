@@ -4,6 +4,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `sc doctor` now runs each tool's version check with a short timeout and reports broken tools (`BROKEN`/`broken`) when a stub or binary on `PATH` fails to run, instead of marking it `ok`. When run in a directory with no matching language pack, `sc doctor` prints an all-packs summary and hints at `--pack`.
+
 ## [0.2.2] - 2026-11-21
 
 ### Added
