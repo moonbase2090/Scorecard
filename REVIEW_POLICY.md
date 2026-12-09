@@ -39,7 +39,7 @@ The PR body has a **Proof** section with real evidence: test output, a CI run li
 ## 4. Trunk PRs
 
 - CI green, and the proof shows the change running, not just compiling.
-- Agentic validation: an agent other than the author builds and exercises the change.
+- Validation: the independent reviewer builds the head and exercises the changed behavior, including one or two edge cases, and records what they ran. A separate validation pass is needed only when the reviewer did not do this.
 - Independent review, preferably by a different model than the author.
 - Every finding is fixed or explicitly waived in the PR thread.
 - Then merge.
@@ -74,7 +74,7 @@ Every PR meets these. Reviewers block on any miss.
 
 ## 7. Merging
 
-- Merge commits only. No admin overrides.
+- Squash merges only. No merge commits, no rebase merges, no admin overrides.
 - Check all PR commit messages and the exact proposed merge title/body with
   `scripts/check-attribution.py`. The owner uses the
   [validated merge-payload procedure](docs/how-to/commit-attribution.md#owner-merge-procedure);
