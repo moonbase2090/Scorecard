@@ -51,19 +51,24 @@ fn doctor_on_a_pack_without_tools_exits_0() {
 }
 
 #[test]
-fn doctor_names_the_fix_when_no_pack_matches() {
+fn doctor_summarizes_all_packs_and_hints_when_no_pack_matches() {
     let root = project("none", "notes.txt");
-    let output = Command::new(env!("CARGO_BIN_EXE_sc"))
-        .args(["doctor"])
-        .arg(&root)
-        .output()
-        .unwrap();
-    assert_eq!(output.status.code(), Some(2));
+    let empty = root.join("empty-path");
+    std::fs::create_dir_all(&empty).unwrap();
+    let output = doctor(&root, &empty);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{stdout}{stderr}");
     assert!(
-        String::from_utf8_lossy(&output.stderr).contains("Pass --pack rust"),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
+        stderr.contains("no language pack matches") && stderr.contains("Pass --pack rust"),
+        "{stderr}"
     );
+    for heading in ["rust pack\n", "node pack\n", "python pack\n", "web pack\n"] {
+        assert!(
+            stdout.contains(heading),
+            "missing {heading:?} in:\n{stdout}"
+        );
+    }
 }
 
 #[test]
@@ -79,14 +84,18 @@ fn doctor_explains_multi_pack_tool_checks() {
         .contains("run `sc doctor` in each pack root to check its tools"));
 }
 
-fn fake_tool(dir: &std::path::Path, name: &str) {
+fn fake_script(dir: &std::path::Path, name: &str, body: &str) {
     let path = dir.join(name);
-    std::fs::write(&path, "#!/bin/sh\nexit 1\n").unwrap();
+    std::fs::write(&path, body).unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
+}
+
+fn fake_tool(dir: &std::path::Path, name: &str) {
+    fake_script(dir, name, "#!/bin/sh\nexit 0\n");
 }
 
 fn doctor(root: &std::path::Path, path_dir: &std::path::Path) -> std::process::Output {
@@ -118,6 +127,7 @@ fn doctor_refuses_an_ambiguous_tree_like_analyze_does() {
 }
 
 #[test]
+#[cfg(unix)]
 fn doctor_does_not_demand_gxx_for_a_c_only_tree() {
     let root = project("c-only", "main.c");
     let bin = root.join("bin");
@@ -132,11 +142,16 @@ fn doctor_does_not_demand_gxx_for_a_c_only_tree() {
 }
 
 #[test]
+#[cfg(unix)]
 fn doctor_does_not_demand_pytest_without_a_suite() {
     let root = project("py-nosuite", "requirements.txt");
     let bin = root.join("bin");
     std::fs::create_dir_all(&bin).unwrap();
-    fake_tool(&bin, "python3");
+    fake_script(
+        &bin,
+        "python3",
+        "#!/bin/sh\ncase \"$*\" in\n  '--version') exit 0 ;;\n  *) exit 1 ;;\nesac\n",
+    );
     fake_tool(&bin, "ruff");
     let output = doctor(&root, &bin);
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -183,7 +198,11 @@ fn uv_project_requires_uv_even_when_system_pytest_works() {
         assert!(!stdout.contains("pip install pytest"), "{stdout}");
 
         fake_tool(&bin, "uv");
-        std::fs::write(bin.join("python3"), "#!/bin/sh\nexit 1\n").unwrap();
+        fake_script(
+            &bin,
+            "python3",
+            "#!/bin/sh\ncase \"$*\" in\n  '--version') exit 0 ;;\n  *) exit 1 ;;\nesac\n",
+        );
         let output = doctor(&root, &bin);
         let stdout = String::from_utf8_lossy(&output.stdout);
         assert_eq!(output.status.code(), Some(0), "{stdout}");
@@ -200,7 +219,7 @@ fn uv_project_requires_uv_even_when_system_pytest_works() {
 fn python_suite_requires_coverage_tooling_unless_coverage_is_disabled() {
     let (root, bin) = python_project(
         "coverage",
-        "#!/bin/sh\ncase \"$*\" in\n  '-m pytest --version') exit 0 ;;\n  *) exit 1 ;;\nesac\n",
+        "#!/bin/sh\ncase \"$*\" in\n  '--version'|'-m pytest --version') exit 0 ;;\n  *) exit 1 ;;\nesac\n",
     );
     let output = doctor(&root, &bin);
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -216,7 +235,7 @@ fn python_suite_requires_coverage_tooling_unless_coverage_is_disabled() {
     );
 
     for probe in ["-c import pytest_cov", "-m coverage --version"] {
-        std::fs::write(bin.join("python3"), format!("#!/bin/sh\ncase \"$*\" in\n  '-m pytest --version'|'{probe}') exit 0 ;;\n  *) exit 1 ;;\nesac\n")).unwrap();
+        std::fs::write(bin.join("python3"), format!("#!/bin/sh\ncase \"$*\" in\n  '--version'|'-m pytest --version'|'{probe}') exit 0 ;;\n  *) exit 1 ;;\nesac\n")).unwrap();
         let output = doctor(&root, &bin);
         assert_eq!(
             output.status.code(),
@@ -228,7 +247,7 @@ fn python_suite_requires_coverage_tooling_unless_coverage_is_disabled() {
 
     std::fs::write(
         bin.join("python3"),
-        "#!/bin/sh\ncase \"$*\" in\n  '-m pytest --version') exit 0 ;;\n  *) exit 1 ;;\nesac\n",
+        "#!/bin/sh\ncase \"$*\" in\n  '--version'|'-m pytest --version') exit 0 ;;\n  *) exit 1 ;;\nesac\n",
     )
     .unwrap();
     std::fs::write(root.join("analyzer.toml"), "[engines]\ncoverage = false\n").unwrap();
@@ -239,4 +258,54 @@ fn python_suite_requires_coverage_tooling_unless_coverage_is_disabled() {
         "{}",
         String::from_utf8_lossy(&output.stdout)
     );
+}
+
+#[test]
+#[cfg(unix)]
+fn doctor_reports_broken_node_and_npm_stubs_and_exits_1() {
+    let root = project("broken-node", "package.json");
+    let bin = root.join("bin");
+    std::fs::create_dir_all(&bin).unwrap();
+    let stub = "#!/bin/sh\necho \"node: not installed yet, and installing it needs a network\" >&2\nexit 127\n";
+    fake_script(&bin, "node", stub);
+    fake_script(&bin, "npm", stub);
+
+    let output = Command::new(env!("CARGO_BIN_EXE_sc"))
+        .args(["doctor", "--pack", "node"])
+        .arg(&root)
+        .env("PATH", &bin)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(1), "{stdout}{stderr}");
+    assert!(
+        stdout.contains(
+            "BROKEN    node (required, used for types, tests; found on PATH but failed to run)"
+        ),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains(
+            "broken    npm (optional, used for tests (npm test); found on PATH but failed to run)"
+        ),
+        "{stdout}"
+    );
+    assert!(!stdout.contains("ok        node"), "{stdout}");
+    assert!(!stdout.contains("ok        npm"), "{stdout}");
+    assert!(stderr.contains("re-run `sc doctor`"), "{stderr}");
+
+    // Once the required tool works, a broken optional tool is still reported
+    // without failing the exit code.
+    fake_tool(&bin, "node");
+    let output = Command::new(env!("CARGO_BIN_EXE_sc"))
+        .args(["doctor", "--pack", "node"])
+        .arg(&root)
+        .env("PATH", &bin)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(output.status.code(), Some(0), "{stdout}");
+    assert!(stdout.contains("ok        node\n"), "{stdout}");
+    assert!(stdout.contains("broken    npm (optional"), "{stdout}");
 }
