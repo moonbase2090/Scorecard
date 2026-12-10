@@ -3,6 +3,12 @@
 version = 4
 
 [[package]]
+name = "ab_glyph_rasterizer"
+version = "0.1.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "366ffbaa4442f4684d91e2cd7c5ea7c4ed8add41959a31447066e279e432b618"
+
+[[package]]
 name = "adler2"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -145,6 +151,20 @@ name = "bytemuck"
 version = "1.25.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
+dependencies = [
+ "bytemuck_derive",
+]
+
+[[package]]
+name = "bytemuck_derive"
+version = "1.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6a1f896587b6f2c069c73d2f0913e2d590c3990285cd2f0b6aa02b786b4c679c"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
 
 [[package]]
 name = "cast"
@@ -254,15 +274,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "633458d4ef8c78b72454de2d54fd6ab2e60f9e02be22f3c6104cdc8a4e0fceb9"
 dependencies = [
  "unicode-segmentation",
-]
-
-[[package]]
-name = "core_maths"
-version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "77745e017f5edba1a9c1d854f6f3a52dac8a12dd5af5d2f54aecf61e43d80d30"
-dependencies = [
- "libm",
 ]
 
 [[package]]
@@ -506,12 +517,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "fontdue"
-version = "0.9.5"
+name = "foldhash"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e796cb6894e6418daacea84b28dd4f98d3b32c74d5bb452ba1ecfbf5ad8e84ca"
+checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
+
+[[package]]
+name = "font-types"
+version = "0.12.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "835ae9d781464a79026cde387f9cbc650c9a4909d7cf7e658b127e3c35d2f35d"
 dependencies = [
- "ttf-parser",
+ "bytemuck",
 ]
 
 [[package]]
@@ -570,13 +587,25 @@ dependencies = [
 
 [[package]]
 name = "getrandom"
+version = "0.3.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd"
+dependencies = [
+ "cfg-if",
+ "libc",
+ "r-efi 5.3.0",
+ "wasip2",
+]
+
+[[package]]
+name = "getrandom"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
 dependencies = [
  "cfg-if",
  "libc",
- "r-efi",
+ "r-efi 6.0.0",
 ]
 
 [[package]]
@@ -633,7 +662,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "db2fa452206ebee18c4b5c2274dbf1de17008e874b4dc4f0aea9d01ca79e4526"
 dependencies = [
  "displaydoc",
- "yoke",
+ "yoke 0.7.5",
  "zerofrom",
  "zerovec",
 ]
@@ -728,7 +757,7 @@ dependencies = [
  "stable_deref_trait",
  "tinystr",
  "writeable",
- "yoke",
+ "yoke 0.7.5",
  "zerofrom",
  "zerovec",
 ]
@@ -847,12 +876,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
-name = "libm"
-version = "0.2.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
-
-[[package]]
 name = "linux-raw-sys"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -887,29 +910,29 @@ checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
 
 [[package]]
 name = "lunatui-core"
-version = "0.1.45"
-source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
+version = "0.1.49"
+source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.49#e6e3440a308c71e0910d7ee00696045c476bf508"
 dependencies = [
  "unicode-segmentation",
 ]
 
 [[package]]
 name = "lunatui-fonts"
-version = "0.1.45"
-source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
+version = "0.1.49"
+source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.49#e6e3440a308c71e0910d7ee00696045c476bf508"
 
 [[package]]
 name = "lunatui-image"
-version = "0.1.45"
-source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
+version = "0.1.49"
+source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.49#e6e3440a308c71e0910d7ee00696045c476bf508"
 dependencies = [
  "lunatui-core",
 ]
 
 [[package]]
 name = "lunatui-layout"
-version = "0.1.45"
-source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
+version = "0.1.49"
+source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.49#e6e3440a308c71e0910d7ee00696045c476bf508"
 dependencies = [
  "lunatui-core",
  "num-bigint",
@@ -917,19 +940,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "lunatui-prismattyc"
+version = "0.1.49"
+source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.49#e6e3440a308c71e0910d7ee00696045c476bf508"
+dependencies = [
+ "anyhow",
+ "getrandom 0.3.4",
+ "libc",
+ "lunatui-core",
+ "lunatui-image",
+ "sha2",
+]
+
+[[package]]
 name = "lunatui-runtime"
-version = "0.1.45"
-source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
+version = "0.1.49"
+source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.49#e6e3440a308c71e0910d7ee00696045c476bf508"
 dependencies = [
  "lunatui-core",
  "lunatui-image",
+ "lunatui-prismattyc",
  "lunatui-term",
 ]
 
 [[package]]
 name = "lunatui-term"
-version = "0.1.45"
-source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
+version = "0.1.49"
+source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.49#e6e3440a308c71e0910d7ee00696045c476bf508"
 dependencies = [
  "crossterm",
  "libc",
@@ -941,8 +978,8 @@ dependencies = [
 
 [[package]]
 name = "lunatui-test"
-version = "0.1.45"
-source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
+version = "0.1.49"
+source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.49#e6e3440a308c71e0910d7ee00696045c476bf508"
 dependencies = [
  "lunatui-core",
  "lunatui-term",
@@ -951,8 +988,8 @@ dependencies = [
 
 [[package]]
 name = "lunatui-text"
-version = "0.1.45"
-source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
+version = "0.1.49"
+source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.49#e6e3440a308c71e0910d7ee00696045c476bf508"
 dependencies = [
  "lunatui-core",
  "unicode-segmentation",
@@ -960,8 +997,8 @@ dependencies = [
 
 [[package]]
 name = "lunatui-theme"
-version = "0.1.45"
-source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
+version = "0.1.49"
+source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.49#e6e3440a308c71e0910d7ee00696045c476bf508"
 dependencies = [
  "lunatui-core",
  "serde",
@@ -971,10 +1008,10 @@ dependencies = [
 
 [[package]]
 name = "lunatui-widgets"
-version = "0.1.45"
-source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.45#46c17f15f4d6e7c673e5e7b772b6e35f929b11c7"
+version = "0.1.49"
+source = "git+https://github.com/moonbase2090/lunatui?tag=v0.1.49#e6e3440a308c71e0910d7ee00696045c476bf508"
 dependencies = [
- "fontdue",
+ "ab_glyph_rasterizer",
  "lunatui-core",
  "lunatui-fonts",
  "lunatui-image",
@@ -983,6 +1020,7 @@ dependencies = [
  "lunatui-term",
  "lunatui-text",
  "lunatui-theme",
+ "skrifa",
  "tiny-skia",
  "unicode-segmentation",
 ]
@@ -1234,9 +1272,29 @@ dependencies = [
 
 [[package]]
 name = "r-efi"
+version = "5.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f"
+
+[[package]]
+name = "r-efi"
 version = "6.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
+
+[[package]]
+name = "read-fonts"
+version = "0.47.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a39d2f8f681030a7bcbbcf3e8568775ac2393afd51401a2e2133ee89e3953897"
+dependencies = [
+ "bytemuck",
+ "foldhash",
+ "font-types",
+ "once_cell",
+ "smallvec",
+ "yoke 0.8.4",
+]
 
 [[package]]
 name = "redox_syscall"
@@ -1509,9 +1567,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.154"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",
@@ -1623,6 +1681,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "33f4fe9184a62d842c9ef383018f3306d8ba224fd9d836f56d7288308847c256"
 
 [[package]]
+name = "skrifa"
+version = "0.50.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e85ba678a6023a063d0a78c8770f1c166674ef46af13523d05eff67430f79dfe"
+dependencies = [
+ "bytemuck",
+ "once_cell",
+ "read-fonts",
+ "smallvec",
+ "yoke 0.8.4",
+]
+
+[[package]]
 name = "slab"
 version = "0.4.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1713,6 +1784,17 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "synstructure"
+version = "0.14.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "901704edd0dfe137f1987838ee4f259e4e063c31371bdb423f7ae38ec6f77f02"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -1894,15 +1976,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d99f8c9a7727884afe522e9bd5edbfc91a3312b36a77b5fb8926e4c31a41801"
 
 [[package]]
-name = "ttf-parser"
-version = "0.25.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d2df906b07856748fa3f6e0ad0cbaa047052d4a7dd609e231c4f72cee8c36f31"
-dependencies = [
- "core_maths",
-]
-
-[[package]]
 name = "typenum"
 version = "1.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2052,6 +2125,15 @@ name = "wasi"
 version = "0.11.1+wasi-snapshot-preview1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b"
+
+[[package]]
+name = "wasip2"
+version = "1.0.4+wasi-0.2.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b67efb37e106e55ce722a510d6b5f9c17f083e5fc79afc2badeb12cc313d9487"
+dependencies = [
+ "wit-bindgen",
+]
 
 [[package]]
 name = "wasm-bindgen"
@@ -2266,6 +2348,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "wit-bindgen"
+version = "0.57.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
+
+[[package]]
 name = "write16"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2285,7 +2373,18 @@ checksum = "120e6aef9aa629e3d4f52dc8cc43a015c7724194c97dfaf45180d2daf2b77f40"
 dependencies = [
  "serde",
  "stable_deref_trait",
- "yoke-derive",
+ "yoke-derive 0.7.5",
+ "zerofrom",
+]
+
+[[package]]
+name = "yoke"
+version = "0.8.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "417ef3fcf6c300b7dbd25c85531a746931c02ad536f3cf4786ed1e88223340b3"
+dependencies = [
+ "stable_deref_trait",
+ "yoke-derive 0.8.4",
  "zerofrom",
 ]
 
@@ -2298,7 +2397,19 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
- "synstructure",
+ "synstructure 0.13.2",
+]
+
+[[package]]
+name = "yoke-derive"
+version = "0.8.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ec8ebde2db3681e8c9980cc27822030e68752690ddfa9473e739aeb4dbde6d71"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+ "synstructure 0.14.0",
 ]
 
 [[package]]
@@ -2339,7 +2450,7 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
- "synstructure",
+ "synstructure 0.13.2",
 ]
 
 [[package]]
@@ -2354,7 +2465,7 @@ version = "0.10.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aa2b893d79df23bfb12d5461018d408ea19dfafe76c2c7ef6d4eba614f8ff079"
 dependencies = [
- "yoke",
+ "yoke 0.7.5",
  "zerofrom",
  "zerovec-derive",
 ]
